@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Plant Health Monitoring System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:     #2d6a4f;
+      --green-mid: #40916c;
+      --green-lt:  #d8f3dc;
+      --green-xs:  #f0faf2;
+      --amber:     #e9a03b;
+      --text:      #1a2e1e;
+      --muted:     #5a7060;
+      --white:     #ffffff;
+      --card-bg:   #ffffff;
+      --border:    #c6e8cf;
+      --radius:    14px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--white); color: var(--text); line-height: 1.65; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 5%; display: flex; align-items: center; justify-content: space-between; height: 60px;
+    }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--green); display: flex; align-items: center; gap: 8px; }
+    .nav-logo span { font-size: 1.4rem; }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a { text-decoration: none; font-size: 0.85rem; font-weight: 500; color: var(--muted); transition: color 0.2s; }
+    .nav-links a:hover { color: var(--green); }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(160deg, #1b4332 0%, #2d6a4f 55%, #40916c 100%);
+      color: var(--white); padding: 90px 5% 80px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    }
+    .hero-badge {
+      display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50px; padding: 5px 16px; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 20px;
+    }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; margin-bottom: 18px; }
+    .hero h1 em { font-style: normal; color: #95d5b2; }
+    .hero p { font-size: 1rem; opacity: 0.85; max-width: 440px; margin-bottom: 32px; }
+    .hero-tags { display: flex; gap: 10px; flex-wrap: wrap; }
+    .tag { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 50px; padding: 5px 14px; font-size: 0.78rem; font-weight: 500; }
+    .hero-visual { display: flex; flex-direction: column; gap: 14px; }
+    .stat-card {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: var(--radius); padding: 16px 20px; display: flex; align-items: center; gap: 16px; backdrop-filter: blur(8px);
+    }
+    .stat-icon { font-size: 1.8rem; }
+    .stat-label { font-size: 0.75rem; opacity: 0.7; margin-bottom: 2px; }
+    .stat-value { font-size: 1.1rem; font-weight: 600; }
+    .stat-bar-wrap { flex: 1; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden; }
+    .stat-bar { height: 100%; border-radius: 3px; background: #95d5b2; }
+    .alert-card {
+      background: rgba(233,160,59,0.2); border: 1px solid rgba(233,160,59,0.5);
+      border-radius: var(--radius); padding: 14px 20px; font-size: 0.85rem; display: flex; align-items: center; gap: 12px;
+    }
+    .alert-card strong { color: #ffd166; }
+
+    /* COMMON SECTION */
+    section { padding: 80px 5%; }
+    .section-eye { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green-mid); margin-bottom: 10px; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--text); margin-bottom: 14px; }
+    .section-sub { font-size: 0.95rem; color: var(--muted); max-width: 560px; margin-bottom: 50px; }
+
+    /* HOW IT WORKS */
+    #how { background: var(--green-xs); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; position: relative; }
+    .step {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px 24px; position: relative; margin: 8px; transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .step:hover { box-shadow: 0 6px 24px rgba(45,106,79,0.1); transform: translateY(-3px); }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; background: var(--green); color: white;
+      border-radius: 50%; font-size: 0.8rem; font-weight: 600; margin-bottom: 14px;
+    }
+    .step-icon { font-size: 1.6rem; margin-bottom: 10px; }
+    .step h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .step p { font-size: 0.82rem; color: var(--muted); }
+    .step-arrow { position: absolute; right: -22px; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--green-mid); z-index: 2; }
+
+    /* SENSORS */
+    #sensors { background: var(--white); }
+    .sensors-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .sensor-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 28px 24px; background: var(--card-bg); transition: box-shadow 0.2s, transform 0.2s; }
+    .sensor-card:hover { box-shadow: 0 6px 24px rgba(45,106,79,0.1); transform: translateY(-3px); }
+    .sensor-emoji { font-size: 2.2rem; margin-bottom: 14px; }
+    .sensor-name { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+    .sensor-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+    .sensor-ideal { font-size: 0.75rem; font-weight: 600; color: var(--green); background: var(--green-lt); display: inline-block; padding: 3px 10px; border-radius: 50px; }
+
+    /* AI SECTION */
+    #ai { background: var(--green-xs); }
+    .ai-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: start; }
+    .ai-explain h3 { font-size: 1rem; font-weight: 600; margin-bottom: 10px; }
+    .ai-explain p { font-size: 0.88rem; color: var(--muted); margin-bottom: 20px; }
+    .pred-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .pred-table th { background: var(--green); color: white; padding: 10px 14px; text-align: left; font-weight: 600; }
+    .pred-table th:first-child { border-radius: 8px 0 0 0; }
+    .pred-table th:last-child { border-radius: 0 8px 0 0; }
+    .pred-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .pred-table tr:last-child td { border-bottom: none; }
+    .pred-table tr:nth-child(even) td { background: var(--green-xs); }
+    .good { color: var(--green); font-weight: 600; }
+    .warn { color: var(--amber); font-weight: 600; }
+    .bad  { color: #c0392b; font-weight: 600; }
+    .ai-flow { display: flex; flex-direction: column; gap: 12px; }
+    .ai-box { border-radius: 10px; padding: 16px 20px; font-size: 0.85rem; }
+    .ai-box.input   { background: #e8f4f8; border: 1px solid #b0d4e8; }
+    .ai-box.process { background: #fff8e7; border: 1px solid #f5d77e; }
+    .ai-box.output  { background: var(--green-lt); border: 1px solid var(--border); }
+    .ai-box h4 { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .ai-box p  { font-weight: 500; color: var(--text); }
+    .ai-arrow { text-align: center; font-size: 1.2rem; color: var(--green-mid); }
+
+    /* ══ PLANT IDENTIFIER SECTION ══ */
+    #identifier { background: var(--white); }
+    .identifier-box {
+      max-width: 780px;
+      margin: 0 auto;
+      border: 2px dashed var(--border);
+      border-radius: 20px;
+      padding: 40px 36px;
+      background: var(--green-xs);
+      text-align: center;
+    }
+    .upload-area {
+      border: 2px dashed var(--green-mid);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      cursor: pointer;
+      background: white;
+      transition: background 0.2s, border-color 0.2s;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .upload-area:hover { background: var(--green-lt); border-color: var(--green); }
+    .upload-area input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-icon { font-size: 3rem; margin-bottom: 12px; }
+    .upload-area h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .upload-area p { font-size: 0.82rem; color: var(--muted); }
+
+    #preview-wrap { display: none; margin-bottom: 20px; }
+    #preview-wrap img {
+      max-width: 100%; max-height: 280px; object-fit: contain;
+      border-radius: var(--radius); border: 2px solid var(--border);
+    }
+
+    .api-key-row {
+      display: flex; gap: 10px; margin-bottom: 16px; align-items: center;
+    }
+    .api-key-row input {
+      flex: 1; padding: 10px 14px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.85rem; font-family: inherit;
+      outline: none; transition: border-color 0.2s;
+    }
+    .api-key-row input:focus { border-color: var(--green); }
+
+
+    .btn-analyse {
+      background: var(--green); color: white; border: none;
+      padding: 13px 32px; border-radius: 50px; font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: background 0.2s, transform 0.15s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-analyse:hover { background: var(--green-mid); transform: scale(1.03); }
+    .btn-analyse:disabled { background: #aaa; cursor: not-allowed; transform: none; }
+
+    /* Result card */
+    #result-card {
+      display: none; margin-top: 28px; background: white;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      text-align: left; overflow: hidden;
+    }
+    .result-header {
+      background: var(--green); color: white;
+      padding: 16px 22px; display: flex; align-items: center; gap: 12px;
+    }
+    .result-header h3 { font-size: 1rem; font-weight: 600; }
+    .result-header span { font-size: 1.6rem; }
+    .result-body { padding: 22px; }
+    .result-row { display: flex; gap: 10px; margin-bottom: 14px; align-items: flex-start; }
+    .result-label {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: white; background: var(--green-mid); padding: 3px 9px; border-radius: 50px;
+      white-space: nowrap; margin-top: 2px;
+    }
+    .result-value { font-size: 0.88rem; color: var(--text); line-height: 1.6; }
+    .result-tips { list-style: none; padding: 0; }
+    .result-tips li { font-size: 0.85rem; color: var(--muted); padding: 5px 0; border-bottom: 1px solid var(--green-lt); display: flex; gap: 8px; }
+    .result-tips li:last-child { border-bottom: none; }
+
+    .loading-spinner {
+      display: none; text-align: center; padding: 30px;
+    }
+    .spinner {
+      width: 40px; height: 40px; border: 3px solid var(--green-lt);
+      border-top-color: var(--green); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-spinner p { font-size: 0.85rem; color: var(--muted); }
+
+    /* SUBJECTS */
+    #subjects { background: var(--green-xs); }
+    .subjects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+    .subj-card { border-radius: var(--radius); padding: 30px 26px; border: 1px solid var(--border); }
+    .subj-card.ct { background: #edf7ee; }
+    .subj-card.it { background: #e8f4fb; }
+    .subj-card.kv { background: #fff8ed; }
+    .subj-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+    .subj-card.ct .subj-tag { color: var(--green); }
+    .subj-card.it .subj-tag { color: #1a6fa0; }
+    .subj-card.kv .subj-tag { color: #b57a00; }
+    .subj-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 10px; }
+    .subj-card ul { padding-left: 18px; font-size: 0.83rem; color: var(--muted); }
+    .subj-card ul li { margin-bottom: 5px; }
+
+    /* CONCLUSION */
+    #conclusion { background: linear-gradient(160deg, #1b4332 0%, #2d6a4f 100%); color: white; text-align: center; padding: 80px 5%; }
+    #conclusion .section-eye { color: #95d5b2; }
+    #conclusion .section-title { color: white; max-width: 600px; margin: 0 auto 16px; }
+    #conclusion p { color: rgba(255,255,255,0.75); max-width: 560px; margin: 0 auto 36px; font-size: 0.95rem; }
+    .future-tags { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .future-tag { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); border-radius: 50px; padding: 8px 18px; font-size: 0.82rem; font-weight: 500; }
+
+    footer { background: #111; color: rgba(255,255,255,0.4); text-align: center; padding: 22px; font-size: 0.78rem; }
+    footer strong { color: rgba(255,255,255,0.7); }
+
+    @media (max-width: 720px) {
+      .hero { grid-template-columns: 1fr; gap: 40px; }
+      .ai-layout { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .step-arrow { display: none; }
+      .api-key-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>🌿</span> PlantAI Monitor</div>
+  <div class="nav-links">
+    <a href="#how">How It Works</a>
+    <a href="#sensors">Sensors</a>
+    <a href="#identifier">Identify Plant</a>
+    <a href="#ai">AI Engine</a>
+    <a href="#subjects">Subjects</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-badge">🎓 Interdisciplinary School Project</div>
+    <h1>Smart Plant Health<br/><em>Monitoring & Growth</em><br/>Prediction System</h1>
+    <p>An AI-powered system that reads plant conditions in real time, identifies your plant from a photo, and predicts growth — combining sensors, data, and machine intelligence.</p>
+    <div class="hero-tags">
+      <span class="tag">CT &amp; AI</span>
+      <span class="tag">Information Technology</span>
+      <span class="tag">Kaushal Vikas</span>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="stat-card">
+      <div class="stat-icon">💧</div>
+      <div><div class="stat-label">Soil Moisture</div><div class="stat-value">62%</div></div>
+      <div class="stat-bar-wrap"><div class="stat-bar" style="width:62%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🌡️</div>
+      <div><div class="stat-label">Temperature</div><div class="stat-value">27 °C</div></div>
+      <div class="stat-bar-wrap"><div class="stat-bar" style="width:54%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">☀️</div>
+      <div><div class="stat-label">Sunlight Level</div><div class="stat-value">High</div></div>
+      <div class="stat-bar-wrap"><div class="stat-bar" style="width:85%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💨</div>
+      <div><div class="stat-label">Humidity</div><div class="stat-value">48%</div></div>
+      <div class="stat-bar-wrap"><div class="stat-bar" style="width:48%"></div></div>
+    </div>
+    <div class="alert-card">
+      <span style="font-size:1.4rem">🤖</span>
+      <div><strong>AI Alert:</strong> Plant is healthy. Next watering recommended in 2 days.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-eye">The Process</div>
+  <h2 class="section-title">How the system works</h2>
+  <p class="section-sub">From sensors in the soil to an alert on your phone — the complete journey of plant data through the AI system.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-icon">🔌</div>
+      <h3>Sense</h3>
+      <p>Sensors placed in and around the plant continuously collect data — moisture, temperature, sunlight, and humidity.</p>
+      <span class="step-arrow">→</span>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-icon">📡</div>
+      <h3>Collect</h3>
+      <p>An Arduino or Raspberry Pi gathers all sensor readings and sends the data to be stored and processed.</p>
+      <span class="step-arrow">→</span>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-icon">🤖</div>
+      <h3>Analyse</h3>
+      <p>The AI model compares live readings with ideal plant conditions and identifies if the plant is stressed or healthy.</p>
+      <span class="step-arrow">→</span>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-icon">📈</div>
+      <h3>Predict</h3>
+      <p>Using past data patterns, the AI forecasts how much the plant will grow over the coming days or weeks.</p>
+      <span class="step-arrow">→</span>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-icon">🔔</div>
+      <h3>Alert</h3>
+      <p>The user receives a clear action — "Water now", "Move to shade", or "Add fertiliser" — on their phone or dashboard.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SENSORS -->
+<section id="sensors">
+  <div class="section-eye">Inputs</div>
+  <h2 class="section-title">The four sensors</h2>
+  <p class="section-sub">These are the eyes and ears of the system. Each sensor measures one specific condition that affects plant health.</p>
+  <div class="sensors-grid">
+    <div class="sensor-card">
+      <div class="sensor-emoji">💧</div>
+      <div class="sensor-name">Soil Moisture Sensor</div>
+      <div class="sensor-desc">Measures how much water is in the soil. If it drops too low, the plant is thirsty and the AI sends a watering alert immediately.</div>
+      <span class="sensor-ideal">Ideal: 40 – 70%</span>
+    </div>
+    <div class="sensor-card">
+      <div class="sensor-emoji">🌡️</div>
+      <div class="sensor-name">Temperature Sensor (DHT11)</div>
+      <div class="sensor-desc">Tracks air and soil temperature around the plant. Extreme heat or cold stress plants and slows growth significantly.</div>
+      <span class="sensor-ideal">Ideal: 20 – 35 °C</span>
+    </div>
+    <div class="sensor-card">
+      <div class="sensor-emoji">☀️</div>
+      <div class="sensor-name">Light Sensor (LDR)</div>
+      <div class="sensor-desc">A Light Dependent Resistor (LDR) measures how much sunlight the plant is receiving. Too little light means poor photosynthesis.</div>
+      <span class="sensor-ideal">Ideal: Medium – High</span>
+    </div>
+    <div class="sensor-card">
+      <div class="sensor-emoji">💨</div>
+      <div class="sensor-name">Humidity Sensor</div>
+      <div class="sensor-desc">Measures moisture in the air around the plant. Low humidity causes leaves to dry out and curl, especially in hot weather.</div>
+      <span class="sensor-ideal">Ideal: 40 – 60%</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PLANT IDENTIFIER ══ -->
+<section id="identifier">
+  <div class="section-eye">AI Plant Scanner</div>
+  <h2 class="section-title">Upload a photo — AI will identify your plant</h2>
+  <p class="section-sub">Click करो, photo डालो, और AI तुरंत बताएगा कि कौन सा plant है, उसकी health कैसी है, और क्या care करनी चाहिए।</p>
+
+  <div class="identifier-box">
+
+    <!-- Upload area -->
+    <div class="upload-area" id="upload-area">
+      <input type="file" id="file-input" accept="image/*" onchange="handleFile(event)" />
+      <div class="upload-icon">📸</div>
+      <h3>Click here to upload your plant photo</h3>
+      <p>JPG, PNG supported &nbsp;·&nbsp; Photo click करके डालो</p>
+    </div>
+
+    <!-- Image preview -->
+    <div id="preview-wrap">
+      <img id="preview-img" src="" alt="Plant preview" />
+    </div>
+
+    <!-- API Key input -->
+    <div class="api-key-row">
+      <input type="password" id="api-key" placeholder="🔑 Paste your Anthropic API key here (sk-ant-...)" />
+    </div>
+
+
+    <!-- Analyse button -->
+    <button class="btn-analyse" id="analyse-btn" onclick="analysePlant()">
+      🔍 Identify &amp; Analyse Plant
+    </button>
+
+    <!-- Loading -->
+    <div class="loading-spinner" id="loading">
+      <div class="spinner"></div>
+      <p>AI आपके plant को देख रहा है... थोड़ा रुको 🌱</p>
+    </div>
+
+    <!-- Result card -->
+    <div id="result-card">
+      <div class="result-header">
+        <span id="result-emoji">🌿</span>
+        <h3 id="result-title">Plant identified!</h3>
+      </div>
+      <div class="result-body">
+        <div class="result-row">
+          <span class="result-label">Plant Name</span>
+          <span class="result-value" id="res-name">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Scientific</span>
+          <span class="result-value" id="res-sci">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Health</span>
+          <span class="result-value" id="res-health">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Water Need</span>
+          <span class="result-value" id="res-water">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Sunlight</span>
+          <span class="result-value" id="res-sun">—</span>
+        </div>
+        <div class="result-row" style="align-items:flex-start">
+          <span class="result-label">Care Tips</span>
+          <ul class="result-tips" id="res-tips"></ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- AI ENGINE -->
+<section id="ai">
+  <div class="section-eye">Artificial Intelligence</div>
+  <h2 class="section-title">How the AI thinks</h2>
+  <p class="section-sub">The AI model takes raw sensor numbers, compares them to ideal ranges, and decides what action to recommend — just like a knowledgeable gardener would.</p>
+  <div class="ai-layout">
+    <div>
+      <div class="ai-explain">
+        <h3>AI Decision Logic (Example)</h3>
+        <p>The AI uses simple rules combined with pattern recognition from historical data to make smart predictions.</p>
+      </div>
+      <div class="ai-flow">
+        <div class="ai-box input">
+          <h4>Input — Sensor Readings</h4>
+          <p>Moisture: 28% &nbsp;|&nbsp; Temp: 38°C &nbsp;|&nbsp; Light: Low &nbsp;|&nbsp; Humidity: 35%</p>
+        </div>
+        <div class="ai-arrow">↓</div>
+        <div class="ai-box process">
+          <h4>Process — AI Analyses</h4>
+          <p>Moisture is below 40% threshold. Temperature is above safe range. Light is insufficient for growth.</p>
+        </div>
+        <div class="ai-arrow">↓</div>
+        <div class="ai-box output">
+          <h4>Output — Recommendation</h4>
+          <p>🚨 Water the plant now &nbsp; 🌤️ Move to indirect light &nbsp; 📅 Growth delayed by ~3 days</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="ai-explain">
+        <h3>Growth Prediction Table</h3>
+        <p>Based on 30 days of sensor data, the AI predicts how the plant will grow under different conditions.</p>
+      </div>
+      <table class="pred-table">
+        <thead>
+          <tr><th>Condition</th><th>Moisture</th><th>Temp</th><th>Predicted Growth</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Optimal</td><td>60%</td><td>25°C</td><td>5 cm / week</td><td class="good">✅ Healthy</td></tr>
+          <tr><td>Low Water</td><td>25%</td><td>25°C</td><td>1.5 cm / week</td><td class="warn">⚠️ Stressed</td></tr>
+          <tr><td>Too Hot</td><td>60%</td><td>42°C</td><td>0.5 cm / week</td><td class="bad">❌ Danger</td></tr>
+          <tr><td>Low Light</td><td>60%</td><td>25°C</td><td>2 cm / week</td><td class="warn">⚠️ Slow</td></tr>
+          <tr><td>All Good</td><td>65%</td><td>27°C</td><td>6 cm / week</td><td class="good">✅ Thriving</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SUBJECTS -->
+<section id="subjects">
+  <div class="section-eye">Curriculum Connect</div>
+  <h2 class="section-title">Three subjects, one project</h2>
+  <p class="section-sub">This project is truly interdisciplinary — each subject contributes a real and essential part of the system.</p>
+  <div class="subjects-grid">
+    <div class="subj-card ct">
+      <div class="subj-tag">CT &amp; Artificial Intelligence</div>
+      <h3>The Brain of the System</h3>
+      <ul>
+        <li>Computational thinking to break the problem into steps</li>
+        <li>AI model analyses sensor data and finds patterns</li>
+        <li>Rule-based logic for instant decisions</li>
+        <li>Machine learning for growth prediction over time</li>
+        <li>Flowcharts and algorithms to design the logic</li>
+      </ul>
+    </div>
+    <div class="subj-card it">
+      <div class="subj-tag">Information Technology</div>
+      <h3>The Nervous System</h3>
+      <ul>
+        <li>Sensors and microcontrollers (Arduino / Raspberry Pi)</li>
+        <li>Data collection, storage, and processing</li>
+        <li>Coding in Python or Scratch for logic</li>
+        <li>Dashboard and visual interface design</li>
+        <li>IoT (Internet of Things) concepts applied</li>
+      </ul>
+    </div>
+    <div class="subj-card kv">
+      <div class="subj-tag">Kaushal Vikas — Skill Development</div>
+      <h3>The Real-World Skill</h3>
+      <ul>
+        <li>Understanding plant biology and care requirements</li>
+        <li>Building a practical, working prototype</li>
+        <li>Agriculture technology used by modern farmers</li>
+        <li>Problem-solving for real community needs</li>
+        <li>Entrepreneurship — this product can be sold!</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<section id="conclusion">
+  <div class="section-eye">Looking Ahead</div>
+  <h2 class="section-title">The future of smart farming</h2>
+  <p>This project is just the beginning. The same technology powers large-scale precision agriculture across India and the world. With more data and better AI, the possibilities are endless.</p>
+  <div class="future-tags">
+    <span class="future-tag">🛰️ Satellite crop monitoring</span>
+    <span class="future-tag">🤖 Auto-watering robots</span>
+    <span class="future-tag">📱 Mobile farm dashboard</span>
+    <span class="future-tag">🌾 Entire farm AI systems</span>
+    <span class="future-tag">💧 Water conservation</span>
+    <span class="future-tag">🌍 Food security solutions</span>
+  </div>
+</section>
+
+<footer>
+  <strong>Smart Plant Health Monitoring System</strong> — CT &amp; AI + IT + Kaushal Vikas &nbsp;|&nbsp; Interdisciplinary School Project
+</footer>
+
+<script>
+  let selectedImageBase64 = null;
+
+  function handleFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const dataUrl = e.target.result;
+      selectedImageBase64 = dataUrl.split(',')[1];
+
+      // Show preview
+      document.getElementById('preview-img').src = dataUrl;
+      document.getElementById('preview-wrap').style.display = 'block';
+      document.getElementById('upload-area').style.borderColor = '#2d6a4f';
+
+      // Hide old result
+      document.getElementById('result-card').style.display = 'none';
+      document.getElementById('loading').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function analysePlant() {
+    const apiKey = document.getElementById('api-key').value.trim();
+
+    if (!selectedImageBase64) {
+      alert('Please upload a plant photo first! 📸');
+      return;
+    }
+    if (!apiKey) {
+      alert('Please enter your Anthropic API key! 🔑');
+      return;
+    }
+
+    // Show loading
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('result-card').style.display = 'none';
+    document.getElementById('analyse-btn').disabled = true;
+
+    const prompt = `You are a plant expert AI. Analyse this plant image and respond ONLY with valid JSON in this exact format, no extra text:
+{
+  "emoji": "🌿",
+  "name": "Common plant name",
+  "scientific": "Scientific name",
+  "health": "Describe the visible health status of this plant in 1 sentence",
+  "water": "How often to water this plant",
+  "sunlight": "Sunlight requirement",
+  "tips": ["Tip 1", "Tip 2", "Tip 3", "Tip 4"]
+}`;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 1000,
+          messages: [{
+            role: 'user',
+            content: [
+              { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: selectedImageBase64 } },
+              { type: 'text', text: prompt }
+            ]
+          }]
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(data.error.message || 'API error');
+      }
+
+      const rawText = data.content[0].text.trim();
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('Could not parse AI response');
+
+      const result = JSON.parse(jsonMatch[0]);
+
+      // Fill in result card
+      document.getElementById('result-emoji').textContent  = result.emoji || '🌿';
+      document.getElementById('result-title').textContent  = result.name + ' — Identified!';
+      document.getElementById('res-name').textContent      = result.name;
+      document.getElementById('res-sci').textContent       = result.scientific;
+      document.getElementById('res-health').textContent    = result.health;
+      document.getElementById('res-water').textContent     = result.water;
+      document.getElementById('res-sun').textContent       = result.sunlight;
+
+      const tipsList = document.getElementById('res-tips');
+      tipsList.innerHTML = '';
+      (result.tips || []).forEach(tip => {
+        const li = document.createElement('li');
+        li.innerHTML = '✅ ' + tip;
+        tipsList.appendChild(li);
+      });
+
+      document.getElementById('result-card').style.display = 'block';
+
+    } catch (err) {
+      alert('Something went wrong: ' + err.message + '\n\nCheck your API key and try again.');
+    } finally {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('analyse-btn').disabled = false;
+    }
+  }
+</script>
+
+</body>
+</html>
